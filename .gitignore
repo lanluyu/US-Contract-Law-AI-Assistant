@@ -21,6 +21,9 @@ build/
 discuss
 tests
 
+## Data (uploaded via GitHub Release)
+data/
+
 ## Runtime
 logs/
 *.log
