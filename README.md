@@ -1,10 +1,10 @@
 # US  Contract Law AI Assistant 
 
-# 美国合同法律助手
+# 美国合同法法律AI助手
 
 ## 项目简介
 
-​	整个项目的代码由 Claude Code Sonnet 4.6 模型生成。本人只负责选择技术方向、Agent框架、RAG向量化和检索实现方法、部分法律条文下载等内容。
+​	整个项目的代码由 Claude Code Sonnet 4.6 模型生成。本人只负责选择技术方向、Agent框架、RAG向量化和检索实现方法、部分法律条文爬虫下载等内容。
 
 ​	美国合同法律领域智能问答系统。项目聚焦美国合同法、加州通用法规、联邦破产法与美国宪法相关问答。用户以中文提问，系统通过 RAG 检索英文法律条文与判例，由大语言模型生成附带精确法律引用的中文回答。
 
@@ -445,35 +445,13 @@ cite_count 加权    final_score = 0.85 × rerank + 0.15 × log(cite_count+1) / 
 
 ---
 
-## 已知问题与路线图
-
-### 已知问题
-
-| 问题 | 严重程度 | 说明 |
-|------|----------|------|
-| workflow token 统计不精确 | 中 | Router LLM 调用 token 未计入 usage 帧 |
-| `src/core/llm.py` 冗余 | 低 | LawAgent / Orchestrator 直接实例化 ChatOpenAI，`astream_chat` 未被调用 |
-| `data_loader.py` 超规范 | 低 | 615 行，超出 600 行限制 |
-| `statutes_federal` 元数据 | 低 | `section_range` 全空（USC Title 11 文件名无可提取数值） |
-| 无认证/限流 | 高 | 生产环境暴露前必须解决，当前 CORS `allow_origins=["*"]` |
-| Q1 并行检索耗时偏长 | 低 | multi_query 各 3 条，共 6 次检索，可考虑限制 max_queries |
-
-### P0 待实现
-
-- **UsageCollector + RequestTrace** — 准确 token 统计，含 Router 阶段
-- **BudgetPolicy** — 工具 / 检索 / 历史 / 生成 token 预算上限控制
-- **SessionStore 接口抽象** — 替代 InMemorySaver 直接依赖，支持重启后对话恢复
-- **Benchmark 框架** — react vs workflow 延迟、覆盖率、准确度量化对比
-
----
-
 ## 注意事项
 
 1. **仅供参考** — 本系统提供法律信息，不构成法律建议，具体事务请咨询持牌律师。
 2. **API Key 安全** — `.env` 已加入 `.gitignore`，禁止将 Key 提交至代码仓库。
 3. **会话持久化** — 服务重启后对话上下文清空；浏览器 localStorage 仅保留会话标题列表。
 4. **索引重建** — 法律数据为静态文件，新增数据需重新运行 `build_index.ps1`（约 40 分钟）。
-5. **代理环境** — 已配置 `httpx.Client(trust_env=False)` 绕过本机系统代理（Clash / v2ray），确保 API 直连。
+5. **代理环境** — 已配置 `httpx.Client(trust_env=False)` 绕过本机系统代理，确保 API 直连。
 
 ---
 
